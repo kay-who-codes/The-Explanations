@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>❓ The Explanations</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #f4f4f4;
+            --text-dark: #222;
+            --red: #d9381e;
+            --black: #111;
+            --font-main: 'Courier New', Courier, monospace;
+            --selected-glow: #ffcc00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--card-bg);
+            font-family: var(--font-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+                repeating-linear-gradient(45deg, #222 0, #222 2px, #111 2px, #111 4px);
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            border-bottom: 2px solid var(--red);
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--red);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            gap: 15px;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+
+        /* Card Styling */
+        .card {
+            background-color: var(--card-bg);
+            color: var(--text-dark);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 4px 6px 0 rgba(0,0,0,0.5);
+            position: relative;
+            border: 2px solid #ccc;
+            width: 100%;
+            word-wrap: break-word;
+        }
+
+        .card-type {
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+
+        .card-text {
+            font-size: 1.1rem;
+            line-height: 1.4;
+            font-weight: bold;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .situation-card { border-left: 8px solid var(--black); background-color: #fff; }
+        .explanation-card { border-left: 8px solid var(--red); background-color: #fff; }
+        .advice-card { border-left: 8px solid #555; background-color: #fff; }
+
+        /* Blank Card Styling */
+        .blank-card {
+            background-color: #e0e0e0;
+            border: 2px dashed #888;
+        }
+        
+        .blank-card .card-text {
+            color: #666;
+            font-style: italic;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+
+        .blank-card .card-text:focus {
+            background-color: #fff;
+            color: #000;
+            font-style: normal;
+        }
+
+        /* Selection Screen Specifics */
+        .selection-hand {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Make selection cards clickable and slightly smaller */
+        .selectable {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .selectable .card-text {
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .selectable:active {
+            transform: scale(0.98);
+        }
+
+        /* Highlight selected card */
+        .selectable.selected {
+            border: 3px solid var(--selected-glow);
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        .selectable.selected::after {
+            content: "✓ SELECTED";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--selected-glow);
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-top: 15px;
+            margin-bottom: 5px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Buttons */
+        button {
+            font-family: var(--font-main);
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            width: 100%;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background-color: var(--red);
+            color: #fff;
+            box-shadow: 0 4px 0 #8c1d0b;
+        }
+
+        .btn-secondary {
+            background-color: #333;
+            color: #fff;
+            box-shadow: 0 4px 0 #000;
+            border: 1px solid #555;
+            margin-bottom: 20px;
+        }
+
+        button:disabled {
+            background-color: #444;
+            color: #777;
+            box-shadow: 0 4px 0 #222;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #666;
+            text-align: center;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Explanations</h1>
+        <div class="subtitle">Round Generator</div>
+    </header>
+
+    <div id="app-container">
+        
+        <!-- SCREEN 1: START -->
+        <div id="screen-start" class="screen active">
+            <div class="card situation-card" style="text-align: center;">
+                <div class="card-type">Welcome</div>
+                <div class="card-text">Gather your club. <br><br>You will be dealt 3 hands of cards. Choose one from each category to build your conspiracy theory.<br><br>Tap below to deal the cards.</div>
+            </div>
+            <button class="btn-primary" onclick="startSelection()">Deal Hands</button>
+        </div>
+
+        <!-- SCREEN 2: SELECTION -->
+        <div id="screen-select" class="screen">
+            
+            <div class="section-title">1. The Situation</div>
+            <div id="hand-situation" class="selection-hand"></div>
+
+            <div class="section-title">2. The Explanation</div>
+            <div id="hand-explanation" class="selection-hand"></div>
+
+            <div class="section-title">3. The Experimental Advice</div>
+            <div id="hand-advice" class="selection-hand"></div>
+
+            <button id="btn-lock-in" class="btn-primary" onclick="confirmSelection()" disabled>Lock In Selection</button>
+        </div>
+
+        <!-- SCREEN 3: RESULT -->
+        <div id="screen-result" class="screen">
+            <div class="card situation-card">
+                <div class="card-type">Situation</div>
+                <div class="card-text" id="result-situation"></div>
+            </div>
+
+            <div class="card explanation-card">
+                <div class="card-type">Explanation</div>
+                <div class="card-text" id="result-explanation"></div>
+            </div>
+
+            <div class="card advice-card">
+                <div class="card-type">Highly Experimental Advice</div>
+                <div class="card-text" id="result-advice"></div>
+            </div>
+
+            <button class="btn-secondary" onclick="resetGame()">Next Round / Reset</button>
+        </div>
+
+    </div>
+
+    <footer>
+        Protect against bird surveillance. Do not read near microwaves.
+    </footer>
+
+    <script>
+        // --- DATA ---
+
+        const situations = [
+            "iPhones stop working properly whenever a new one is being released...",
+            "The birds in my backyard have started forming geometric shapes...",
+            "My smart fridge keeps ordering 500 lbs of mayo...",
+            "The moon looks suspiciously like a projection tonight...",
+            "I woke up and all my left socks are missing...",
+            "The pigeons at the park are wearing tiny cameras...",
+            "My GPS keeps trying to route me to a secret underground base...",
+            "The neighbor's dog barks in perfect Morse code...",
+            "5G signals are interfering with my dreams of electric sheep...",
+            "The cashier at the grocery store scanned my forehead instead of the barcode...",
+            "Every time I sneeze, the streetlights flicker...",
+            "I found a microchip in my toothpaste...",
+            "The weather forecast is just a cover-up for chemtrail scheduling...",
+            "My microwave is reading my thoughts...",
+            "The library books are whispering government secrets...",
+            "The seagulls are working for the Coast Guard...",
+            "My smart TV watches me while I sleep...",
+            "The traffic lights are synced to my heart rate...",
+            "I saw a lizard person buying a latte at Starbucks...",
+            "The government replaced my cat with a robot...",
+            "My phone battery drains faster when I talk about Bigfoot...",
+            "The clouds are moving too fast today...",
+            "The old man down the street has a perfect lawn, it's suspicious...",
+            "The radio started playing static when I mentioned the Illuminati...",
+            "My toaster is a listening device...",
+            "The bees are actually mini-drones...",
+            "The plastic bags at the store are tracking my movements...",
+            "I found a map of Area 51 inside a cereal box...",
+            "The fountain in the park is dispensing mind-control water...",
+            "My car started driving itself to a secret meeting...",
+            "The ants are building a superhighway to my router...",
+            "My dental floss is actually a wiretap...",
+            "The rainbow today had a suspicious extra color...",
+            "The pigeons are organized by the CIA...",
+            "The soil in my garden is broadcasting a signal...",
+            "The water pipes are echoing with coded messages...",
+            "My reflection blinked before I did...",
+            "The stop signs have been replaced with secret symbols...",
+            "The cashiers are scanning my retinas with the barcode scanner...",
+            "The moon is actually a giant disco ball...",
+            "The ducks at the pond are obviously government spies...",
+            "My smart watch is transmitting my heartbeat to the Kremlin...",
+            "The old radio tower is broadcasting to the aliens...",
+            "The trees are listening to my conversations...",
+            "My vacuum cleaner is mapping the inside of my house...",
+            "The clouds are seeded with mind-control chemicals...",
+            "The public WiFi is a trap to download my brain...",
+            "I saw a drone disguised as a butterfly...",
+            "The solar panels are siphoning my energy...",
+            "My smart bulb is flashing in code to the neighbors...",
+            "The wind chimes are actually a communication device..."
+        ];
+
+        const explanations = [
+            "This could be due to America's long-term use of 'Tree' wellness apps.",
+            "The Illuminati has shifted focus to micro-transactions.",
+            "It's because the lizard people need to recalibrate their scales.",
+            "That's just the 5G towers feeding on the local electrical grid.",
+            "The deep state is testing a new form of psychological warfare.",
+            "It's a side effect of the chemtrails reacting with your fluoride water.",
+            "The aliens are trying to communicate through binary code.",
+            "This happens when the moon is in retrograde and the satellites align.",
+            "The government is replacing the atmosphere with a hologram.",
+            "It's because the butterflies are actually surveillance drones.",
+            "That's the sound of the hollow earth society digging too deep.",
+            "This is caused by the CIA's secret program to upload consciousness.",
+            "The lizard people are trying to blend in with human fashion.",
+            "It's a glitch in the Matrix caused by too many people thinking at once.",
+            "The New World Order is testing a new frequency.",
+            "This is a result of the shadow government's weather modification.",
+            "It's because the pigeons are reporting back to the Pentagon.",
+            "That's just the microchips in the vaccines activating.",
+            "The Freemasons are trying to summon a demon through the power grid.",
+            "It's a side effect of the mind-control waves from the cell towers.",
+            "The government is using it to distract us from the real truth.",
+            "This happens because the Earth is actually flat and we're all falling.",
+            "It's because Big Pharma is adding chemicals to the air.",
+            "That's the result of the secret space program's budget cuts.",
+            "This is caused by the lizard people's inability to process human emotions.",
+            "It's because the government wants to track our every move.",
+            "That's just the Illuminati trying to make us buy more stuff.",
+            "It's a side effect of the government's secret teleportation experiments.",
+            "This is because the birds are actually government drones.",
+            "The CIA is using it to test a new form of mass hypnosis.",
+            "It's because the government is trying to hide the existence of Bigfoot.",
+            "That's the result of the secret society's mind-control experiments.",
+            "This happens because the government is adding chemicals to the water.",
+            "It's because the aliens are trying to conquer us through boredom.",
+            "That's just the government's secret program to control the weather.",
+            "It's a side effect of the 5G network's radiation.",
+            "This is because the government wants us to be confused.",
+            "It's because the government is trying to distract us from UFOs.",
+            "That's the result of the government's secret experiments on humans.",
+            "This happens because the government is trying to control our minds.",
+            "It's because the government wants us to be scared.",
+            "That's just the government's secret program to manipulate time.",
+            "It's a side effect of the government's mind-altering substances.",
+            "This is because the government is trying to hide the truth.",
+            "It's because the government is testing a new weapon.",
+            "That's the result of the government's secret experiments on animals.",
+            "This happens because the government wants us to be isolated.",
+            "It's because the government is trying to control the economy.",
+            "That's just the government's secret program to control the internet.",
+            "It's a side effect of the government's mind-control devices."
+        ];
+
+        const advice = [
+            "Download a mindfulness app and leave it unopened as a sign of defiance.",
+            "Stand in line at the DMV once a month as an offering to the Bureaucratic Deities.",
+            "Pour essential oils into your router, trust the process.",
+            "Wrap your head in tinfoil, but make sure the shiny side is facing outwards.",
+            "Only communicate in Morse code for the next 24 hours.",
+            "Bury a USB stick in the backyard and mark the spot with a crystal.",
+            "Avoid looking at the moon directly, use peripheral vision.",
+            "Draw a pentagram on your microwave with a Sharpie.",
+            "Replace all your lightbulbs with red ones to confuse the satellites.",
+            "Start a rumor that the local park is a landing pad.",
+            "Wear your clothes inside out to disrupt the bio-metrics.",
+            "Tap the top of every soda can three times before opening.",
+            "Leave a bowl of vinegar out to absorb the negative ions.",
+            "Stare at the nearest security camera for 10 minutes straight.",
+            "Whisper your secrets to a houseplant and then burn the pot.",
+            "Set your phone to airplane mode and hide it in a drawer for a day.",
+            "Write a letter to the Illuminati asking for a refund.",
+            "Walk backwards everywhere you go to confuse the tracking.",
+            "Use a rotary phone to call the local weather station.",
+            "Paint your windows black to block out the mind-control rays.",
+            "Only eat food that has been blessed by a local cat.",
+            "Create a Faraday cage out of a cardboard box and sit in it.",
+            "Burn a CD of white noise to appease the spirits of the internet.",
+            "Put magnets on your fridge to disrupt the surveillance.",
+            "Replace your doorbell with a motion sensor that plays a goat sound.",
+            "Wear a hat made of recycled materials at all times.",
+            "Sprinkle salt around your router to keep the evil spirits out.",
+            "Communicate only in quotes from 90s sci-fi movies.",
+            "Leave a fake ID on the bus to throw them off the scent.",
+            "Meditate by humming a dial-up modem sound for 5 minutes.",
+            "Plant a garden of mint to mask the smell of the chemtrails.",
+            "Draw a circle on the ground and stand in it for safety.",
+            "Use a metal slinky as a telephone to talk to the neighbors.",
+            "Paint your nails with clear polish to avoid detection.",
+            "Refuse to use any device that has a microphone.",
+            "Put a piece of tape over your webcam (and your toaster).",
+            "Set up a camera to record the camera.",
+            "Learn to read lips to understand the news anchors.",
+            "Put a tinfoil hat on your smart speaker.",
+            "Whistle loudly whenever you see a drone.",
+            "Wear a disguise whenever you go to the grocery store.",
+            "Leave a trail of breadcrumbs to confuse the tracking dogs.",
+            "Start a petition to ban the moon.",
+            "Use a typewriter to write your grocery list.",
+            "Communicate with the birds using a kazoo.",
+            "Paint a target on your roof to redirect the satellites.",
+            "Only drink water that has been boiled and then frozen.",
+            "Wear gloves to avoid leaving fingerprints on the internet.",
+            "Replace all your mirrors with posters of cats.",
+            "Sleep with a compass under your pillow to align your chakras."
+        ];
+
+        // --- LOGIC ---
+
+        // Helper to get random item
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Helper to handle 10% blank chance
+        function getCardData(arr) {
+            if (Math.random() < 0.1) {
+                return null; // Blank card
+            }
+            return getRandom(arr);
+        }
+
+        // Generate an array of 6 unique cards (or nulls)
+        function generateHand(arr) {
+            const hand = [];
+            const usedIndices = new Set();
+            while(hand.length < 6) {
+                if (Math.random() < 0.1) {
+                    hand.push(null); // Add a blank card
+                } else {
+                    const idx = Math.floor(Math.random() * arr.length);
+                    if (!usedIndices.has(idx)) {
+                        usedIndices.add(idx);
+                        hand.push(arr[idx]);
+                    }
+                }
+            }
+            return hand;
+        }
+
+        // Track user selections
+        let selections = {
+            situation: null,
+            explanation: null,
+            advice: null
+        };
+
+        // Shuffle array
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startSelection() {
+            // Reset selections
+            selections = { situation: null, explanation: null, advice: null };
+            document.getElementById('btn-lock-in').disabled = true;
+
+            // Generate hands
+            const handSit = generateHand(situations);
+            const handExp = generateHand(explanations);
+            const handAdv = generateHand(advice);
+
+            renderHand(handSit, 'situation', 'hand-situation');
+            renderHand(handExp, 'explanation', 'hand-explanation');
+            renderHand(handAdv, 'advice', 'hand-advice');
+
+            switchScreen('screen-select');
+        }
+
+        function renderHand(cards, category, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            // Shuffle the hand so blank cards aren't always at the end
+            const shuffledHand = shuffle(cards);
+
+            shuffledHand.forEach((cardText, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `card selectable ${category}-card`;
+                
+                const uniqueId = `${category}-${index}`;
+                cardDiv.dataset.category = category;
+                cardDiv.dataset.id = uniqueId;
+
+                if (cardText === null) {
+                    cardDiv.classList.add('blank-card');
+                    cardDiv.innerHTML = `
+                        <div class="card-type">${category}</div>
+                        <div class="card-text" contenteditable="true" onfocus="if(this.textContent.includes('Tap to')) this.textContent=''">Tap to write your own...</div>
+                    `;
+                } else {
+                    cardDiv.innerHTML = `
+                        <div class="card-type">${category}</div>
+                        <div class="card-text">${cardText}</div>
+                    `;
+                }
+
+                // Add click listener for selection
+                cardDiv.addEventListener('click', (e) => {
+                    // If user is typing in a blank card, don't trigger selection
+                    if(e.target.hasAttribute('contenteditable')) return; 
+
+                    selectCard(cardDiv, category);
+                });
+
+                container.appendChild(cardDiv);
+            });
+        }
+
+        function selectCard(cardElement, category) {
+            // Remove 'selected' from other cards in this category
+            document.querySelectorAll(`.selectable[data-category="${category}"]`).forEach(el => {
+                el.classList.remove('selected');
+            });
+
+            // Add 'selected' to clicked card
+            cardElement.classList.add('selected');
+
+            // Store selection
+            let text = cardElement.querySelector('.card-text').textContent;
+            if(cardElement.classList.contains('blank-card') && text.includes('Tap to write')) {
+                text = "??? (Blank Card)";
+            }
+            selections[category] = text;
+
+            // Check if all 3 categories are selected to enable button
+            if (selections.situation && selections.explanation && selections.advice) {
+                document.getElementById('btn-lock-in').disabled = false;
+            }
+        }
+
+        function confirmSelection() {
+            // Populate Result Screen
+            document.getElementById('result-situation').textContent = selections.situation;
+            document.getElementById('result-explanation').textContent = selections.explanation;
+            document.getElementById('result-advice').textContent = selections.advice;
+
+            // Handle blanks on result screen (make them editable again if they were blank)
+            const resSit = document.getElementById('result-situation');
+            const resExp = document.getElementById('result-explanation');
+            const resAdv = document.getElementById('result-advice');
+
+            // Reset attributes
+            [resSit, resExp, resAdv].forEach(el => {
+                el.removeAttribute('contenteditable');
+                el.parentElement.classList.remove('blank-card');
+            });
+
+            if(selections.situation === "??? (Blank Card)") {
+                resSit.setAttribute('contenteditable', 'true');
+                resSit.textContent = "Type your custom situation here...";
+                resSit.parentElement.classList.add('blank-card');
+            }
+            if(selections.explanation === "??? (Blank Card)") {
+                resExp.setAttribute('contenteditable', 'true');
+                resExp.textContent = "Type your custom explanation here...";
+                resExp.parentElement.classList.add('blank-card');
+            }
+            if(selections.advice === "??? (Blank Card)") {
+                resAdv.setAttribute('contenteditable', 'true');
+                resAdv.textContent = "Type your custom advice here...";
+                resAdv.parentElement.classList.add('blank-card');
+            }
+
+            switchScreen('screen-result');
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function resetGame() {
+            switchScreen('screen-start');
+        }
+
+    </script>
+</body>
+</html>
